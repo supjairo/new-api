@@ -105,11 +105,51 @@ it('shows the top-up bonus converted from quota instead of the raw quota value',
 })
 
 it.each([
-  { priceRatio: 7.3, paid: '584', saved: '146', full: '146' },
-  { priceRatio: 0.000123, paid: '0.0098', saved: '0.0025', full: '0.0025' },
+  {
+    priceRatio: 7.3,
+    usdExchangeRate: 1,
+    paid: '584',
+    full: '146',
+    base: '100',
+    credited: '110',
+    plain: '20',
+    bonusOnlyBase: '50',
+    bonusOnlyPaid: '365',
+    bonusOnlyCredited: '60',
+    discountOnlyBase: '80',
+    discountOnlyPaid: '525.6',
+  },
+  {
+    priceRatio: 0.000123,
+    usdExchangeRate: 1,
+    paid: '0.0098',
+    full: '0.0025',
+    base: '100',
+    credited: '110',
+    plain: '20',
+    bonusOnlyBase: '50',
+    bonusOnlyPaid: '0.0062',
+    bonusOnlyCredited: '60',
+    discountOnlyBase: '80',
+    discountOnlyPaid: '0.0089',
+  },
+  {
+    priceRatio: 7.3,
+    usdExchangeRate: 7.3,
+    paid: '584',
+    full: '146',
+    base: '730',
+    credited: '803',
+    plain: '146',
+    bonusOnlyBase: '365',
+    bonusOnlyPaid: '365',
+    bonusOnlyCredited: '438',
+    discountOnlyBase: '584',
+    discountOnlyPaid: '525.6',
+  },
 ])(
-  'translates recharge presets and minimum amount without changing precision at price ratio $priceRatio',
-  async ({ priceRatio, paid, saved, full }) => {
+  'shows credited totals including bonuses with unchanged payment precision at price ratio $priceRatio and display rate $usdExchangeRate',
+  async (scenario) => {
     render(
       <I18nextProvider i18n={i18n}>
         <RechargeFormCard
@@ -119,14 +159,21 @@ it.each([
             pay_methods: [],
             min_topup: 1,
             stripe_min_topup: 1,
-            amount_options: [100, 20],
+            amount_options: [100, 20, 50, 80],
             discount: {},
+            bonus: { 100: 20, 50: 20, 80: 10 },
           }}
-          presetAmounts={[{ value: 100, discount: 0.8 }, { value: 20 }]}
+          presetAmounts={[
+            { value: 100, discount: 0.8, bonus: 10 },
+            { value: 20 },
+            { value: 50 },
+            { value: 80, discount: 0.9, bonus: 0 },
+          ]}
           selectedPreset={null}
           topupAmount={1}
-          paymentAmount={priceRatio}
-          priceRatio={priceRatio}
+          paymentAmount={scenario.priceRatio}
+          priceRatio={scenario.priceRatio}
+          usdExchangeRate={scenario.usdExchangeRate}
           calculating={false}
           paymentLoading={null}
           redemptionCode=''
@@ -139,20 +186,35 @@ it.each([
         />
       </I18nextProvider>
     )
-    expect(screen.getByRole('button', { name: /^100 / })).toHaveTextContent(
-      `优惠 20%支付 ${paid} • 节省 ${saved}`
+    expect(
+      screen.getByRole('button', { name: new RegExp(`^${scenario.base} `) })
+    ).toHaveTextContent(`实付 ${scenario.paid} • 到账 ${scenario.credited}`)
+    expect(
+      screen.getByRole('button', { name: new RegExp(`^${scenario.plain} `) })
+    ).toHaveTextContent(`实付 ${scenario.full} • 到账 ${scenario.plain}`)
+    expect(
+      screen.getByRole('button', {
+        name: new RegExp(`^${scenario.bonusOnlyBase} `),
+      })
+    ).toHaveTextContent(
+      `实付 ${scenario.bonusOnlyPaid} • 到账 ${scenario.bonusOnlyCredited}`
     )
-    expect(screen.getByRole('button', { name: /^20 / })).toHaveTextContent(
-      `支付 ${full}`
+    expect(
+      screen.getByRole('button', {
+        name: new RegExp(`^${scenario.discountOnlyBase} `),
+      })
+    ).toHaveTextContent(
+      `实付 ${scenario.discountOnlyPaid} • 到账 ${scenario.discountOnlyBase}`
     )
+    expect(screen.queryByText(/节省/)).not.toBeInTheDocument()
     expect(screen.getByPlaceholderText('最低 1')).toBeVisible()
     await act(() => i18n.changeLanguage('en'))
-    expect(screen.getByRole('button', { name: /^100 / })).toHaveTextContent(
-      `20% OFFPay ${paid} • Save ${saved}`
-    )
-    expect(screen.getByRole('button', { name: /^20 / })).toHaveTextContent(
-      `Pay ${full}`
-    )
+    expect(
+      screen.getByRole('button', { name: new RegExp(`^${scenario.base} `) })
+    ).toHaveTextContent(`Pay ${scenario.paid} • Receive ${scenario.credited}`)
+    expect(
+      screen.getByRole('button', { name: new RegExp(`^${scenario.plain} `) })
+    ).toHaveTextContent(`Pay ${scenario.full} • Receive ${scenario.plain}`)
     expect(screen.getByPlaceholderText('Minimum 1')).toBeVisible()
   }
 )

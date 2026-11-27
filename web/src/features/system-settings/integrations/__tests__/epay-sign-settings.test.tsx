@@ -43,6 +43,7 @@ const defaults: PaymentValues = {
   PayMethods: '[]',
   AmountOptions: '[]',
   AmountDiscount: '{}',
+  AmountBonus: '{}',
   StripeApiSecret: '',
   StripeWebhookSecret: '',
   StripePriceId: '',

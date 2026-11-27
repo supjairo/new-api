@@ -236,62 +236,16 @@ export function RechargeFormCard({
                       const bonus =
                         preset.bonus ?? topupInfo?.bonus?.[preset.value] ?? 0
                       const bonusLabel = getBonusLabel(bonus, t)
-                      const {
-                        displayValue,
-                        actualPrice,
-                        savedAmount,
-                        hasDiscount,
-                      } = calculatePresetPricing(
-                        preset.value,
-                        priceRatio,
-                        discount,
-                        usdExchangeRate
-                      )
-                      const bonusAmount = formatCurrency(
-                        displayValue * (bonus / 100)
-                      )
-                      const presetDescription = (() => {
-                        if (bonus > 0 && hasDiscount && savedAmount > 0) {
-                          return (
-                            <Trans
-                              t={t}
-                              i18nKey='Pay {{amount}} <savings>• Save {{saved}} • Bonus {{bonusAmount}}</savings>'
-                              values={{
-                                amount: formatCurrency(actualPrice),
-                                saved: formatCurrency(savedAmount),
-                                bonusAmount,
-                              }}
-                              components={{
-                                savings: <span className='text-green-600' />,
-                              }}
-                            />
-                          )
-                        }
-                        if (bonus > 0) {
-                          return t('Pay {{amount}} • Bonus {{bonusAmount}}', {
-                            amount: formatCurrency(actualPrice),
-                            bonusAmount,
-                          })
-                        }
-                        if (hasDiscount && savedAmount > 0) {
-                          return (
-                            <Trans
-                              t={t}
-                              i18nKey='Pay {{amount}} <savings>• Save {{saved}}</savings>'
-                              values={{
-                                amount: formatCurrency(actualPrice),
-                                saved: formatCurrency(savedAmount),
-                              }}
-                              components={{
-                                savings: <span className='text-green-600' />,
-                              }}
-                            />
-                          )
-                        }
-                        return t('Pay {{amount}}', {
-                          amount: formatCurrency(actualPrice),
-                        })
-                      })()
+                      const { displayValue, actualPrice, hasDiscount } =
+                        calculatePresetPricing(
+                          preset.value,
+                          priceRatio,
+                          discount,
+                          usdExchangeRate
+                        )
+                      const creditedAmount =
+                        displayValue +
+                        (bonus > 0 ? displayValue * (bonus / 100) : 0)
                       return (
                         <Button
                           key={preset.value}
@@ -310,19 +264,31 @@ export function RechargeFormCard({
                             </div>
                             <div className='flex shrink-0 items-center gap-1'>
                               {bonusLabel && (
-                                <div className='text-xs font-medium text-green-600'>
+                                <div className='rounded bg-rose-500/10 px-1.5 py-0.5 text-xs font-semibold text-rose-500'>
                                   {bonusLabel}
                                 </div>
                               )}
                               {hasDiscount && (
-                                <div className='text-xs font-medium text-green-600'>
+                                <div className='rounded bg-rose-500/10 px-1.5 py-0.5 text-xs font-semibold text-rose-500'>
                                   {getDiscountLabel(discount, t)}
                                 </div>
                               )}
                             </div>
                           </div>
                           <div className='text-muted-foreground mt-1.5 w-full text-xs sm:mt-2'>
-                            {presetDescription}
+                            <Trans
+                              t={t}
+                              i18nKey='Pay {{amount}} <credited>• Receive {{creditedAmount}}</credited>'
+                              values={{
+                                amount: formatCurrency(actualPrice),
+                                creditedAmount: formatCurrency(creditedAmount),
+                              }}
+                              components={{
+                                credited: (
+                                  <span className='font-medium text-rose-500' />
+                                ),
+                              }}
+                            />
                           </div>
                         </Button>
                       )
