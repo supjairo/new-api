@@ -276,19 +276,26 @@ export function RechargeFormCard({
                             </div>
                           </div>
                           <div className='text-muted-foreground mt-1.5 w-full text-xs sm:mt-2'>
-                            <Trans
-                              t={t}
-                              i18nKey='Pay {{amount}} <credited>• Receive {{creditedAmount}}</credited>'
-                              values={{
+                            {bonus > 0 ? (
+                              <Trans
+                                t={t}
+                                i18nKey='Pay {{amount}} <credited>• Receive {{creditedAmount}}</credited>'
+                                values={{
+                                  amount: formatCurrency(actualPrice),
+                                  creditedAmount:
+                                    formatCurrency(creditedAmount),
+                                }}
+                                components={{
+                                  credited: (
+                                    <span className='font-medium text-rose-500' />
+                                  ),
+                                }}
+                              />
+                            ) : (
+                              t('Pay {{amount}}', {
                                 amount: formatCurrency(actualPrice),
-                                creditedAmount: formatCurrency(creditedAmount),
-                              }}
-                              components={{
-                                credited: (
-                                  <span className='font-medium text-rose-500' />
-                                ),
-                              }}
-                            />
+                              })
+                            )}
                           </div>
                         </Button>
                       )

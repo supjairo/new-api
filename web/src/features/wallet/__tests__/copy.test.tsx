@@ -191,7 +191,7 @@ it.each([
     ).toHaveTextContent(`实付 ${scenario.paid} • 到账 ${scenario.credited}`)
     expect(
       screen.getByRole('button', { name: new RegExp(`^${scenario.plain} `) })
-    ).toHaveTextContent(`实付 ${scenario.full} • 到账 ${scenario.plain}`)
+    ).toHaveTextContent(`支付 ${scenario.full}`)
     expect(
       screen.getByRole('button', {
         name: new RegExp(`^${scenario.bonusOnlyBase} `),
@@ -203,10 +203,13 @@ it.each([
       screen.getByRole('button', {
         name: new RegExp(`^${scenario.discountOnlyBase} `),
       })
-    ).toHaveTextContent(
-      `实付 ${scenario.discountOnlyPaid} • 到账 ${scenario.discountOnlyBase}`
-    )
+    ).toHaveTextContent(`支付 ${scenario.discountOnlyPaid}`)
     expect(screen.queryByText(/节省/)).not.toBeInTheDocument()
+    expect(
+      screen
+        .getByRole('button', { name: new RegExp(`^${scenario.plain} `) })
+        .querySelector('.text-rose-500')
+    ).toBeNull()
     expect(screen.getByPlaceholderText('最低 1')).toBeVisible()
     await act(() => i18n.changeLanguage('en'))
     expect(
@@ -214,7 +217,7 @@ it.each([
     ).toHaveTextContent(`Pay ${scenario.paid} • Receive ${scenario.credited}`)
     expect(
       screen.getByRole('button', { name: new RegExp(`^${scenario.plain} `) })
-    ).toHaveTextContent(`Pay ${scenario.full} • Receive ${scenario.plain}`)
+    ).toHaveTextContent(`Pay ${scenario.full}`)
     expect(screen.getByPlaceholderText('Minimum 1')).toBeVisible()
   }
 )
